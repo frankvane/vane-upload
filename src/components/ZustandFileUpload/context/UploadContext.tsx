@@ -48,6 +48,8 @@ export interface UploadContextType extends UploadConfig, UploadAuthConfig {
   cleanupDelay: number;
   networkDisplayMode: "tooltip" | "direct";
   uiMode: UploadUIMode;
+  /** 是否启用粘贴上传（默认 true） */
+  pasteToUpload: boolean;
   /** 库内轻提示等级（已按 uiMode 计算有效值，见 UploadProvider） */
   messageLevel: MessageLevel;
   settingsSource: UploadSettingsSource;
@@ -86,6 +88,7 @@ export const UploadProvider: React.FC<UploadProviderProps> = ({
   cleanupDelay = 10,
   networkDisplayMode = "tooltip",
   uiMode = "full",
+  pasteToUpload = true,
   messageLevel,
   settingsSource = "localStorage",
   debug = false,
@@ -187,6 +190,7 @@ export const UploadProvider: React.FC<UploadProviderProps> = ({
       cleanupDelay,
       networkDisplayMode,
       uiMode,
+      pasteToUpload,
       messageLevel: effectiveMessageLevel,
       settingsSource,
       debug,
@@ -227,6 +231,7 @@ export const UploadProvider: React.FC<UploadProviderProps> = ({
       cleanupDelay,
       networkDisplayMode,
       uiMode,
+      pasteToUpload,
       effectiveMessageLevel,
       settingsSource,
       debug,

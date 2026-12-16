@@ -5,6 +5,7 @@ import {
   useFileOperations,
   useFileProcessor,
   useNetworkDetection,
+  usePasteUpload,
 } from "./hooks";
 
 import {
@@ -47,12 +48,17 @@ const ZustandFileUploadCore: React.FC = () => {
     uploadAllRef.current = batchUploader.uploadAll;
   });
   const fileOperations = useFileOperations(batchUploader);
-  const { handleFileChange } = useFileProcessor({
+  const { handleFileChange, processFiles } = useFileProcessor({
     uploadAll: batchUploader.uploadAll,
   });
 
   const uploadConfig = useUploadContext();
   const inputRef = useRef<HTMLInputElement>(null);
+  // 粘贴上传：与文件选择共用 processFiles 入队链路，三种 uiMode 均生效。
+  const { containerRef } = usePasteUpload({
+    processFiles,
+    enabled: uploadConfig.pasteToUpload,
+  });
   // E2E-R1：StrictMode 会「挂载 → 清理 → 再挂载」。旧实现用 hasRecoveredOnceRef
   // 让第二次 effect 直接 return，同时第一次的异步结果又因 disposed 被丢弃，
   // 导致唯一一次恢复结果永远应用不到列表。这里改为复用同一个恢复 Promise：
@@ -216,7 +222,7 @@ const ZustandFileUploadCore: React.FC = () => {
   }, []);
 
   return (
-    <div>
+    <div ref={containerRef}>
       <input
         type="file"
         ref={inputRef}

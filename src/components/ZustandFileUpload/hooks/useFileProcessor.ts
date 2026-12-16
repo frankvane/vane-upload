@@ -214,15 +214,17 @@ export function useFileProcessor({ uploadAll }: UseFileProcessorOptions) {
     return { validFiles, errors };
   };
 
-  const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files || e.target.files.length === 0) return;
+  /**
+   * 文件入队的统一入口。选择文件与粘贴上传都汇聚到这里，
+   * 二者唯一差异是「从哪拿到 File[]」：input 走 e.target.files，粘贴走 clipboardData.items。
+   * 抽出这层是为了避免粘贴侧伪造一个 ChangeEvent（脏做法，且 e.target.value = "" 无意义）。
+   */
+  const processFiles = async (files: File[]) => {
+    if (files.length === 0) return;
 
     // T-29：首字节归因的起点。每次选文件先清掉上一轮的 mark。
     clearPerfMarks();
     markPerf("change:enter");
-
-    const files = Array.from(e.target.files);
-    e.target.value = "";
 
     if (isNetworkOffline) {
       messageApi.error("网络已断开，无法上传文件");
@@ -524,7 +526,16 @@ export function useFileProcessor({ uploadAll }: UseFileProcessorOptions) {
     }
   };
 
+  const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files) return;
+    const files = Array.from(e.target.files);
+    // 同一文件可重复选择：先清空 value，保证下次 change 仍触发
+    e.target.value = "";
+    await processFiles(files);
+  };
+
   return {
     handleFileChange,
+    processFiles,
   };
 }

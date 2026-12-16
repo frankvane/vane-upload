@@ -139,6 +139,13 @@ export interface ZustandFileUploadProps extends UploadAuthConfig {
   networkDisplayMode?: "tooltip" | "direct";
   uiMode?: UploadUIMode;
   /**
+   * 是否允许通过 Ctrl+V / 右键粘贴把剪贴板中的文件直接加入上传队列（默认 true）。
+   * 三种 uiMode（full / simple / minimal）均支持。
+   * 焦点在输入框 / 可编辑区时自动放行，不干扰正常文本粘贴；
+   * 同页多实例时点击目标组件区域即可指定接收者，避免一次粘贴被多个实例重复消费。
+   */
+  pasteToUpload?: boolean;
+  /**
    * 库内轻提示（toast）等级，控制「处理完成 / 存储警告 / 网络断开」等内部消息：
    * - `all`：全部显示（默认）；
    * - `warning-error`：仅显示警告与错误，成功/info 静默（正式版推荐）；

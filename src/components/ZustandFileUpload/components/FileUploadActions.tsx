@@ -81,6 +81,9 @@ const FileUploadActions: React.FC<FileUploadActionsProps> = ({
 
   const retryButtonTitle =
     errorCount > 0 ? `批量重试 (${errorCount})` : "批量重试";
+  const selectFileTitle = isNetworkOffline
+    ? "网络已断开，无法选择文件"
+    : "点击选择文件，或按 Ctrl+V 粘贴文件";
 
   const showStorageStats = () => {
     setStorageStatsVisible(true);
@@ -124,7 +127,7 @@ const FileUploadActions: React.FC<FileUploadActionsProps> = ({
             <Button
               onClick={triggerFileInput}
               disabled={isNetworkOffline}
-              title={isNetworkOffline ? "网络已断开，无法选择文件" : ""}
+              title={selectFileTitle}
             >
               选择文件
             </Button>
@@ -134,7 +137,7 @@ const FileUploadActions: React.FC<FileUploadActionsProps> = ({
           <Button
             onClick={triggerFileInput}
             disabled={isNetworkOffline}
-            title={isNetworkOffline ? "网络已断开，无法选择文件" : ""}
+            title={selectFileTitle}
           >
             选择文件
           </Button>
