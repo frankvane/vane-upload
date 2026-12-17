@@ -162,3 +162,27 @@ test("VU-PASTE-4 多文件一次粘贴全部入队", async ({ page }) => {
   expect(await findProductFile(md5(a))).not.toBeNull();
   expect(await findProductFile(md5(b))).not.toBeNull();
 });
+
+test("VU-PASTE-5 兜底名 image.png 粘贴后按「截图-时间戳.png」命名", async ({
+  page,
+}) => {
+  // 1x1 透明 PNG，模拟浏览器截图 / 网页复制图片在剪贴板里的兜底名
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+    "base64",
+  );
+  await pasteFiles(page, [
+    { name: "image.png", mimeType: "image/png", bytes: Array.from(png) },
+  ]);
+
+  // 表格里应出现重命名后的名字，且不再有裸 image.png 行
+  const namedRow = page.locator("tbody tr").filter({
+    has: page.locator("td", { hasText: /^截图-\d{8}-\d{6}\.png$/ }),
+  });
+  await expect(namedRow).toBeVisible({ timeout: 20_000 });
+  await expect(
+    page.locator("tbody tr").filter({
+      has: page.locator("td", { hasText: /^image\.png$/ }),
+    }),
+  ).toHaveCount(0);
+});

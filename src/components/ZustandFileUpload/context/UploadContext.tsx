@@ -50,6 +50,8 @@ export interface UploadContextType extends UploadConfig, UploadAuthConfig {
   uiMode: UploadUIMode;
   /** 是否启用粘贴上传（默认 true） */
   pasteToUpload: boolean;
+  /** 粘贴图片命名前缀（默认 "截图"；false 表示不重命名） */
+  pasteImageName: string | false;
   /** 库内轻提示等级（已按 uiMode 计算有效值，见 UploadProvider） */
   messageLevel: MessageLevel;
   settingsSource: UploadSettingsSource;
@@ -89,6 +91,7 @@ export const UploadProvider: React.FC<UploadProviderProps> = ({
   networkDisplayMode = "tooltip",
   uiMode = "full",
   pasteToUpload = true,
+  pasteImageName = "截图",
   messageLevel,
   settingsSource = "localStorage",
   debug = false,
@@ -191,6 +194,7 @@ export const UploadProvider: React.FC<UploadProviderProps> = ({
       networkDisplayMode,
       uiMode,
       pasteToUpload,
+      pasteImageName,
       messageLevel: effectiveMessageLevel,
       settingsSource,
       debug,
@@ -232,6 +236,7 @@ export const UploadProvider: React.FC<UploadProviderProps> = ({
       networkDisplayMode,
       uiMode,
       pasteToUpload,
+      pasteImageName,
       effectiveMessageLevel,
       settingsSource,
       debug,

@@ -66,7 +66,7 @@ describe("usePasteUpload", () => {
     const fileItem = makeFileItem("shot.png");
 
     const { unmount } = renderHook(() =>
-      usePasteUpload({ processFiles, enabled: true })
+      usePasteUpload({ processFiles, enabled: true, imageName: "截图" })
     );
 
     let event!: ClipboardEvent;
@@ -86,7 +86,7 @@ describe("usePasteUpload", () => {
   it("只取 kind==='file' 的条目，纯文本 / 混合剪贴板忽略文本", () => {
     const processFiles = vi.fn(async (_files: File[]) => undefined);
     const { unmount } = renderHook(() =>
-      usePasteUpload({ processFiles, enabled: true })
+      usePasteUpload({ processFiles, enabled: true, imageName: "截图" })
     );
 
     act(() => {
@@ -108,7 +108,7 @@ describe("usePasteUpload", () => {
   it("空剪贴板（无 items）不触发", () => {
     const processFiles = vi.fn(async (_files: File[]) => undefined);
     const { unmount } = renderHook(() =>
-      usePasteUpload({ processFiles, enabled: true })
+      usePasteUpload({ processFiles, enabled: true, imageName: "截图" })
     );
 
     act(() => {
@@ -122,7 +122,7 @@ describe("usePasteUpload", () => {
   it("焦点在输入框时放行，不劫持正常文本粘贴", () => {
     const processFiles = vi.fn(async (_files: File[]) => undefined);
     const { unmount } = renderHook(() =>
-      usePasteUpload({ processFiles, enabled: true })
+      usePasteUpload({ processFiles, enabled: true, imageName: "截图" })
     );
 
     const input = document.createElement("input");
@@ -140,7 +140,7 @@ describe("usePasteUpload", () => {
   it("enabled=false 时完全不监听", () => {
     const processFiles = vi.fn(async (_files: File[]) => undefined);
     const { unmount } = renderHook(() =>
-      usePasteUpload({ processFiles, enabled: false })
+      usePasteUpload({ processFiles, enabled: false, imageName: "截图" })
     );
 
     act(() => {
@@ -154,7 +154,7 @@ describe("usePasteUpload", () => {
   it("卸载后解绑，不再响应粘贴", () => {
     const processFiles = vi.fn(async (_files: File[]) => undefined);
     const { unmount } = renderHook(() =>
-      usePasteUpload({ processFiles, enabled: true })
+      usePasteUpload({ processFiles, enabled: true, imageName: "截图" })
     );
 
     unmount();
@@ -167,8 +167,8 @@ describe("usePasteUpload", () => {
   it("多实例：未点击时一次粘贴只被一个实例消费，不串台", () => {
     const processA = vi.fn(async (_files: File[]) => undefined);
     const processB = vi.fn(async (_files: File[]) => undefined);
-    const a = renderHook(() => usePasteUpload({ processFiles: processA, enabled: true }));
-    const b = renderHook(() => usePasteUpload({ processFiles: processB, enabled: true }));
+    const a = renderHook(() => usePasteUpload({ processFiles: processA, enabled: true, imageName: "截图" }));
+    const b = renderHook(() => usePasteUpload({ processFiles: processB, enabled: true, imageName: "截图" }));
 
     act(() => {
       dispatchPaste([makeFileItem("shared.png")]);
@@ -185,8 +185,8 @@ describe("usePasteUpload", () => {
   it("多实例：点击目标容器后，仅该实例接收粘贴", () => {
     const processA = vi.fn(async (_files: File[]) => undefined);
     const processB = vi.fn(async (_files: File[]) => undefined);
-    const a = renderHook(() => usePasteUpload({ processFiles: processA, enabled: true }));
-    const b = renderHook(() => usePasteUpload({ processFiles: processB, enabled: true }));
+    const a = renderHook(() => usePasteUpload({ processFiles: processA, enabled: true, imageName: "截图" }));
+    const b = renderHook(() => usePasteUpload({ processFiles: processB, enabled: true, imageName: "截图" }));
 
     // 把 A 的容器挂进 DOM，mousedown 命中它 → A 成为 activeTarget
     const containerA = document.createElement("div");
@@ -205,5 +205,107 @@ describe("usePasteUpload", () => {
 
     a.unmount();
     b.unmount();
+  });
+});
+
+describe("usePasteUpload 图片命名（pasteImageName）", () => {
+  /** 浏览器兜底名 image.png 的 item（截图 / 网页复制图片走这条） */
+  const makeFallbackImageItem = (name = "image.png", type = "image/png") =>
+    makeFileItem(name, type);
+
+  it("浏览器兜底名 image.png 重命名为「前缀-时间戳.扩展名」", () => {
+    const processFiles = vi.fn(async (_files: File[]) => undefined);
+    const { unmount } = renderHook(() =>
+      usePasteUpload({ processFiles, enabled: true, imageName: "截图" })
+    );
+
+    act(() => {
+      dispatchPaste([makeFallbackImageItem()]);
+    });
+
+    const files = processFiles.mock.calls[0]![0] as File[];
+    expect(files).toHaveLength(1);
+    expect(files[0]!.name).toMatch(/^截图-\d{8}-\d{6}\.png$/);
+    unmount();
+  });
+
+  it("真实文件名（头像.png）不改名", () => {
+    const processFiles = vi.fn(async (_files: File[]) => undefined);
+    const { unmount } = renderHook(() =>
+      usePasteUpload({ processFiles, enabled: true, imageName: "截图" })
+    );
+
+    act(() => {
+      dispatchPaste([makeFallbackImageItem("头像.png")]);
+    });
+
+    const files = processFiles.mock.calls[0]![0] as File[];
+    expect(files[0]!.name).toBe("头像.png");
+    unmount();
+  });
+
+  it("非图片文件（image.pdf 伪装名）不改名", () => {
+    const processFiles = vi.fn(async (_files: File[]) => undefined);
+    const { unmount } = renderHook(() =>
+      usePasteUpload({ processFiles, enabled: true, imageName: "截图" })
+    );
+
+    act(() => {
+      dispatchPaste([makeFallbackImageItem("image.bin", "application/octet-stream")]);
+    });
+
+    const files = processFiles.mock.calls[0]![0] as File[];
+    expect(files[0]!.name).toBe("image.bin");
+    unmount();
+  });
+
+  it("imageName=false 时保留浏览器原始名 image.png", () => {
+    const processFiles = vi.fn(async (_files: File[]) => undefined);
+    const { unmount } = renderHook(() =>
+      usePasteUpload({ processFiles, enabled: true, imageName: false })
+    );
+
+    act(() => {
+      dispatchPaste([makeFallbackImageItem()]);
+    });
+
+    const files = processFiles.mock.calls[0]![0] as File[];
+    expect(files[0]!.name).toBe("image.png");
+    unmount();
+  });
+
+  it("同一次粘贴多张兜底名图片时追加序号，避免互相覆盖", () => {
+    const processFiles = vi.fn(async (_files: File[]) => undefined);
+    const { unmount } = renderHook(() =>
+      usePasteUpload({ processFiles, enabled: true, imageName: "截图" })
+    );
+
+    act(() => {
+      dispatchPaste([
+        makeFallbackImageItem("image.png"),
+        makeFallbackImageItem("image.png"),
+      ]);
+    });
+
+    const files = processFiles.mock.calls[0]![0] as File[];
+    expect(files).toHaveLength(2);
+    expect(files[0]!.name).toMatch(/^截图-\d{8}-\d{6}\.png$/);
+    expect(files[1]!.name).toMatch(/^截图-\d{8}-\d{6}-2\.png$/);
+    unmount();
+  });
+
+  it("自定义前缀生效", () => {
+    const processFiles = vi.fn(async (_files: File[]) => undefined);
+    const { unmount } = renderHook(() =>
+      usePasteUpload({ processFiles, enabled: true, imageName: "UI截图" })
+    );
+
+    act(() => {
+      dispatchPaste([makeFallbackImageItem("image.png")]);
+    });
+
+    const files = processFiles.mock.calls[0]![0] as File[];
+    expect(files[0]!.name).toMatch(/^UI截图-\d{8}-\d{6}\.png$/);
+    unmount();
   });
 });

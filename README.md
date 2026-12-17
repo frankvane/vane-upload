@@ -114,6 +114,7 @@ export default function UploadPage() {
 | `messageLevel` | `"all" \| "warning-error" \| "none"` | 按模式 | 控制**组件库内部**轻提示（「处理完成」「存储不可用」「网络断开」等）：`all` 全显示；`warning-error` 仅显示警告/错误、成功与 info 静默（正式版推荐，进度与结果已由 UI 表达）；`none` 全静默，完全交给 `on*` 回调自行呈现。缺省时 `minimal` 自动用 `warning-error`，其余模式用 `all`。**不影响** `onUploadStart`/`onUploadComplete`/`onBatchComplete` 等回调。同屏提示最多 3 条，超出淘汰最早一条 |
 | `autoUpload` | `boolean` | `true` | 选完文件立即开始上传；`false` 时文件停在「排队中」，需点「上传文件」 |
 | `pasteToUpload` | `boolean` | `true` | 允许 `Ctrl+V` / 右键粘贴剪贴板中的文件直接入队，三种 `uiMode` 均支持。焦点在输入框 / 可编辑区时自动放行，不干扰文本粘贴；同页多实例时点击目标组件区域即可指定接收者，避免一次粘贴被多个实例重复消费。与「选择文件」共用同一条校验 / 哈希 / 去重 / 入队链路 |
+| `pasteImageName` | `string \| false` | `"截图"` | 粘贴截图 / 网页复制图片时的重命名规则。这类图片在剪贴板里没有原始名，浏览器统一兜底为 `image.png`，难以分辨；默认按「前缀-时间戳.扩展名」命名，如 `截图-20261216-180615.png`，同批多张追加序号。传 `false` 保留浏览器原名。只作用于兜底通用名的图片，文件管理器复制的真实文件（如 `头像.png`）与非图片一律不改 |
 | `autoUploadDelay` | `number` | `120` | 自动上传的**合并窗口**（毫秒）：预处理完成后等这么久再开跑，把「连续几次选择」合成一批。传 `0` 表示立即上传（间隔超过窗口的两次选择会变成两批，服务端多一轮 `/merge`）；旧版本是写死的 `500`，需要旧观感就显式传 `500`。手动点「上传文件」不经过该窗口 |
 | `autoCleanup` | `boolean` | `true` | 上传完成后自动移除记录 |
 | `cleanupDelay` | `number` | `10` | 自动清理延时（秒） |

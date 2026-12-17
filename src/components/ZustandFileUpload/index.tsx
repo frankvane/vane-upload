@@ -58,6 +58,7 @@ const ZustandFileUploadCore: React.FC = () => {
   const { containerRef } = usePasteUpload({
     processFiles,
     enabled: uploadConfig.pasteToUpload,
+    imageName: uploadConfig.pasteImageName,
   });
   // E2E-R1：StrictMode 会「挂载 → 清理 → 再挂载」。旧实现用 hasRecoveredOnceRef
   // 让第二次 effect 直接 return，同时第一次的异步结果又因 disposed 被丢弃，
